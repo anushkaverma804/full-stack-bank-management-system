@@ -11,6 +11,7 @@ import com.bank.bank_management_system.dto.response.WithdrawResponseDTO;
 import com.bank.bank_management_system.entity.Account;
 import com.bank.bank_management_system.entity.Customer;
 import com.bank.bank_management_system.entity.Transaction;
+import com.bank.bank_management_system.enums.TransactionType;
 import com.bank.bank_management_system.exception.AccountNotFoundException;
 import com.bank.bank_management_system.exception.InsufficientBalanceException;
 import com.bank.bank_management_system.repository.AccountRepository;
@@ -46,6 +47,7 @@ public class AccountService {
                         new RuntimeException("Customer not found"));
 
         Account account = new Account();
+
         account.setAccountNumber("ACC" + System.currentTimeMillis());
         account.setAccountType(dto.getAccountType());
         account.setBalance(dto.getInitialBalance());
@@ -58,14 +60,15 @@ public class AccountService {
                 savedAccount.getAccountNumber(),
                 savedAccount.getAccountType(),
                 savedAccount.getBalance(),
-                savedAccount.getCustomer().getFirstName() + " " +
-                        savedAccount.getCustomer().getLastName()
+                savedAccount.getCustomer().getFirstName()
+                        + " "
+                        + savedAccount.getCustomer().getLastName()
         );
     }
 
     // GET ALL ACCOUNTS
-
     public List<Account> getAllAccounts() {
+
         return accountRepository.findAll();
     }
 
@@ -78,12 +81,15 @@ public class AccountService {
                 .orElseThrow(() ->
                         new AccountNotFoundException("Account not found"));
 
-        account.setBalance(account.getBalance() + dto.getAmount());
+        account.setBalance(
+                account.getBalance() + dto.getAmount()
+        );
 
         accountRepository.save(account);
 
         Transaction transaction = new Transaction();
-        transaction.setTransactionType("DEPOSIT");
+
+        transaction.setTransactionType(TransactionType.DEPOSIT);
         transaction.setAmount(dto.getAmount());
         transaction.setTransactionDate(LocalDateTime.now());
         transaction.setAccount(account);
@@ -109,15 +115,21 @@ public class AccountService {
                         new AccountNotFoundException("Account not found"));
 
         if (account.getBalance() < dto.getAmount()) {
-            throw new InsufficientBalanceException("Insufficient Balance");
+
+            throw new InsufficientBalanceException(
+                    "Insufficient Balance"
+            );
         }
 
-        account.setBalance(account.getBalance() - dto.getAmount());
+        account.setBalance(
+                account.getBalance() - dto.getAmount()
+        );
 
         accountRepository.save(account);
 
         Transaction transaction = new Transaction();
-        transaction.setTransactionType("WITHDRAW");
+
+        transaction.setTransactionType(TransactionType.WITHDRAW);
         transaction.setAmount(dto.getAmount());
         transaction.setTransactionDate(LocalDateTime.now());
         transaction.setAccount(account);
@@ -137,42 +149,75 @@ public class AccountService {
     @Transactional
     public TransferResponseDTO transfer(TransferRequestDTO dto) {
 
-        Account sender = accountRepository.findById(dto.getSenderAccountId())
-                .orElseThrow(() ->
-                        new AccountNotFoundException("Sender account not found"));
+        Account sender = accountRepository.findById(
+                dto.getSenderAccountId()
+        ).orElseThrow(() ->
+                new AccountNotFoundException(
+                        "Sender account not found"
+                ));
 
-        Account receiver = accountRepository.findById(dto.getReceiverAccountId())
-                .orElseThrow(() ->
-                        new AccountNotFoundException("Receiver account not found"));
+        Account receiver = accountRepository.findById(
+                dto.getReceiverAccountId()
+        ).orElseThrow(() ->
+                new AccountNotFoundException(
+                        "Receiver account not found"
+                ));
 
+        // Cannot transfer to same account
         if (sender.getId().equals(receiver.getId())) {
-            throw new RuntimeException("Cannot transfer to the same account");
+
+            throw new RuntimeException(
+                    "Cannot transfer to the same account"
+            );
         }
 
+        // Check balance
         if (sender.getBalance() < dto.getAmount()) {
-            throw new InsufficientBalanceException("Insufficient Balance");
+
+            throw new InsufficientBalanceException(
+                    "Insufficient Balance"
+            );
         }
 
-        sender.setBalance(sender.getBalance() - dto.getAmount());
-        receiver.setBalance(receiver.getBalance() + dto.getAmount());
+        // Deduct from sender
+        sender.setBalance(
+                sender.getBalance() - dto.getAmount()
+        );
+
+        // Add to receiver
+        receiver.setBalance(
+                receiver.getBalance() + dto.getAmount()
+        );
 
         accountRepository.save(sender);
         accountRepository.save(receiver);
 
         // Sender transaction
         Transaction senderTransaction = new Transaction();
-        senderTransaction.setTransactionType("TRANSFER");
+
+        senderTransaction.setTransactionType(
+                TransactionType.TRANSFER
+        );
+
         senderTransaction.setAmount(dto.getAmount());
-        senderTransaction.setTransactionDate(LocalDateTime.now());
+        senderTransaction.setTransactionDate(
+                LocalDateTime.now()
+        );
         senderTransaction.setAccount(sender);
 
         transactionRepository.save(senderTransaction);
 
         // Receiver transaction
         Transaction receiverTransaction = new Transaction();
-        receiverTransaction.setTransactionType("TRANSFER");
+
+        receiverTransaction.setTransactionType(
+                TransactionType.TRANSFER
+        );
+
         receiverTransaction.setAmount(dto.getAmount());
-        receiverTransaction.setTransactionDate(LocalDateTime.now());
+        receiverTransaction.setTransactionDate(
+                LocalDateTime.now()
+        );
         receiverTransaction.setAccount(receiver);
 
         transactionRepository.save(receiverTransaction);
@@ -184,5 +229,4 @@ public class AccountService {
                 "Money transferred successfully"
         );
     }
-
 }

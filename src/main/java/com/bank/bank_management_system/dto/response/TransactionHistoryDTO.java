@@ -9,13 +9,13 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 public class TransactionHistoryDTO {
 
-    private Long transactionId;
+    private Long id;
     private String transactionType;
     private Double amount;
     private LocalDateTime transactionDate;
-    private String accountNumber;
+    private Long accountId;
 }

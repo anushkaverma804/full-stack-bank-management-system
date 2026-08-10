@@ -1,11 +1,11 @@
 package com.bank.bank_management_system.service;
+
 import com.bank.bank_management_system.dto.response.TransactionHistoryDTO;
 import com.bank.bank_management_system.entity.Transaction;
 import com.bank.bank_management_system.repository.TransactionRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class TransactionService {
@@ -24,11 +24,11 @@ public class TransactionService {
         return transactions.stream()
                 .map(transaction -> new TransactionHistoryDTO(
                         transaction.getId(),
-                        transaction.getTransactionType(),
+                        transaction.getTransactionType().name(),
                         transaction.getAmount(),
                         transaction.getTransactionDate(),
-                        transaction.getAccount().getAccountNumber()
+                        transaction.getAccount().getId()
                 ))
-                .collect(Collectors.toList());
+                .toList();
     }
 }

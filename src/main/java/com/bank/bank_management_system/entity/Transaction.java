@@ -1,5 +1,6 @@
 package com.bank.bank_management_system.entity;
 
+import com.bank.bank_management_system.enums.TransactionType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -21,7 +22,7 @@ public class Transaction {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private String transactionType;
+    private TransactionType transactionType;
 
     private Double amount;
 
